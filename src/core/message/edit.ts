@@ -61,6 +61,7 @@ export const signalMessageEdit = defineTool({
       }
     })
   },
+  needsDescription: true,
   async execute(args, ctx): Promise<EditOutput> {
     const text = checkedText(args.text)
     const reference = messageReference(args.id, "id")

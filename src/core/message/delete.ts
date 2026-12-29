@@ -59,6 +59,7 @@ export const signalMessageDelete = defineTool({
       }
     })
   },
+  needsDescription: true,
   async execute(args, ctx): Promise<DeleteOutput> {
     const reference = messageReference(args.id, "id")
     const now = Date.now()
