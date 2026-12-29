@@ -994,13 +994,13 @@ its words have a Japanese table beside it.
 
 - **What a prompt says comes from the mirror**, read the way the call reads
   it. A `describe` opens the mirror read-only and makes the checks `execute`
-  makes on the arguments and the mirror, so a call they would refuse shows no
-  description, and a chat is named as the mirror names it, never as the model
-  did. A file's contents are still inspected only when the call runs. A chat without a known name has no headline: the intent stands in its
-  place.
+  makes on the arguments and the mirror, so a call they would refuse asks no
+  one, and a chat is named as the mirror names it, never as the model did. A
+  file's contents are still inspected only when the call runs. A chat without
+  a known name has no headline: the intent stands in its place.
 - **Nothing in it moves with the clock**, since the prompt is pinned. The
   24-hour window of an action and a message that has disappeared decide
-  whether there is a description, never what it says.
+  whether the call is refused, never what the prompt says.
 - **No phone number.** An approval card can be shown where other people read
   it; the name and the kind of chat say whom the call reaches.
 - **Note to Self has headlines of its own** and no `Chat` fact, which would
