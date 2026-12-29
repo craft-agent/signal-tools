@@ -1016,6 +1016,11 @@ its words have a Japanese table beside it.
   carries media and no text, and its sender meant it to be seen once, so the
   fact says `(view-once message)`. A mention reads as `@name`, the name as the
   mirror has it, and `@?` for someone it has no name for, never a number.
+- **An edit and a delete for everyone need their description** (see "Write
+  classes"). They change what other people have, and a message's id does not
+  say which text goes. So `signal_message_edit` and `signal_message_delete`
+  declare `needsDescription`: while the mirror cannot be read they are
+  refused instead of being asked about.
 - **A reply says so in its headline.** A send that quotes a message names
   whom it answers (`About to reply to {author} in {chat}`; the person of a
   person chat, the user's own message, or a message whose author has no known
