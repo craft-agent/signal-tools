@@ -1,10 +1,13 @@
-import { describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { gateRefusal } from "../entry/gate"
+import { approvalOf } from "../entry/pin"
 import { ALL_TOOLS } from "../tools"
 import { existingChat } from "./chat/chat-rows"
+import { excludingContext } from "./chat/excluded.testing"
 import { signalChatRead } from "./chat/read"
+import { createFileSendFixture, type FileSendFixture } from "./file/send/tool.testing"
 import { createTestMirror } from "./signal/mirror.testing"
-import { invoke, type ToolContext } from "./tool"
+import { invoke, type ToolContext, type ToolSpec } from "./tool"
 
 const EXCLUDED = "1a2b3c4d-2222-4333-8444-5555555555ab"
 const EXCLUDED_GROUP = `group:${"G".repeat(43)}`
@@ -99,4 +102,34 @@ describe("chat exclusion gates", () => {
     const react = ALL_TOOLS.find((spec) => spec.id === "signal_message_react")!
     expect(await gateRefusal(react, args, ctx)).toBeUndefined()
   })
+})
+
+describe("before the prompt, an excluded chat and an unknown one", () => {
+  let t: FileSendFixture
+
+  beforeAll(() => {
+    t = createFileSendFixture()
+    t.write("note.txt", "hello")
+  })
+
+  afterAll(async () => {
+    await t.close()
+  })
+
+  /** What a call is refused with before anyone is asked, over a mirror that knows neither chat; `excluded` is the setting. */
+  async function refusalOf(spec: ToolSpec, args: unknown, excluded: string[]) {
+    const { refused } = await approvalOf(spec, args, { ...excludingContext(t.stateDir, excluded), cwd: t.work })
+    return refused && { code: refused.code, message: refused.message, details: refused.details }
+  }
+
+  for (const spec of ALL_TOOLS) {
+    if (!("chat" in spec.input.shape) || !spec.describe) continue
+
+    test.each([EXCLUDED, EXCLUDED_GROUP])(`are refused alike by ${spec.id}: %s`, async (chat) => {
+      const args = { ...ARGUMENTS[spec.id], chat }
+      const unknown = await refusalOf(spec, args, [])
+      expect(unknown).toMatchObject(UNKNOWN)
+      expect(await refusalOf(spec, args, [chat])).toEqual(unknown)
+    })
+  }
 })
