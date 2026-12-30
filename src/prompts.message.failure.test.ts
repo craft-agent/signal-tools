@@ -2,14 +2,13 @@ import { afterAll, describe, expect, test } from "bun:test"
 import { createActionFixture } from "./core/message/action.testing"
 import { signalMessageSend } from "./core/message/send"
 import { ALICE } from "./core/signal/mirror.testing"
-import type { ToolSpec } from "./core"
+import { ToolError, type ToolSpec } from "./core"
 import { promptOf } from "./prompts.testing"
 
 const t = createActionFixture()
 const ctx = { cwd: t.stateDir, stateDir: t.stateDir }
 
 const TARGET_ALICE = `default/${ALICE}`
-const UNKNOWN_CHAT = "99999999-9999-4999-8999-999999999999"
 
 const lines = (...parts: string[]) => parts.join("\n")
 
@@ -18,15 +17,19 @@ afterAll(async () => {
 })
 
 describe("a description that fails still gives the prompt", () => {
-  const args = { chat: UNKNOWN_CHAT, text: "hello" }
-  const target = `default/${UNKNOWN_CHAT}`
-
-  test("an unknown chat gives the intent alone with its target", async () => {
-    expect(await promptOf(signalMessageSend, args, ctx)).toBe(
-      lines("About to send a message", "", "--- Details ---", "", `Target: ${target}`),
+  test("a mirror that cannot be read gives the intent alone with its target", async () => {
+    const unreadable: ToolSpec = {
+      ...signalMessageSend,
+      describe: () => {
+        throw new ToolError("upstream_error", "The mirror cannot be read.")
+      },
+    }
+    const sent = { chat: ALICE, text: "hello" }
+    expect(await promptOf(unreadable, sent, ctx)).toBe(
+      lines("About to send a message", "", "--- Details ---", "", `Target: ${TARGET_ALICE}`),
     )
-    expect(await promptOf(signalMessageSend, args, ctx, "ja")).toBe(
-      lines("メッセージを送信しようとしています", "", "--- 詳細 ---", "", `対象: ${target}`),
+    expect(await promptOf(unreadable, sent, ctx, "ja")).toBe(
+      lines("メッセージを送信しようとしています", "", "--- 詳細 ---", "", `対象: ${TARGET_ALICE}`),
     )
   })
 
